@@ -1,0 +1,87 @@
+# 忽略IDE和系统文件
+# ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 忽略Python相关文件
+# ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 忽略虚拟环境
+# ====================
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+.venv1/
+python310_env/
+
+# 忽略日志和临时文件
+# ====================
+*.log
+*.tmp
+*.temp
+.cache/
+
+# 忽略结果文件夹
+# ====================
+results/
+*.results/
+
+# 忽略其他文件和文件夹，但保留指定的
+# ====================
+/*
+
+# 保留指定的文件夹
+!configs/
+!data/
+!environments/
+!models/
+!scripts/
+!utils/
+
+# 保留指定的文件
+!requirements.txt
+!.gitignore
+
+# 保留项目根目录下的特定文件
+#!main.py
+#!README.md
+#!GPU_TRAINING_README.md
+#!README_optimization.md
+#!optimization_plan.md
+#!structure.txt
+#!check_gpu_env.py
+#!run_gpu_training.bat

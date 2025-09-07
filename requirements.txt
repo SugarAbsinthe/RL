@@ -1,0 +1,27 @@
+# 核心依赖
+torch==2.7.1               # 深度学习框架 (稳定版本，GPU支持)
+torchvision==0.22.1        # 计算机视觉库 (与PyTorch配套)
+numpy==1.23.5              # 数值计算库 (稳定版本)
+scipy==1.10.1              # 科学计算库 (稳定版本)
+
+# 配置与数据处理
+pyyaml==6.0                # YAML配置文件解析
+pandas==1.5.3              # 数据处理和分析 (稳定版本)
+joblib==1.2.0              # 并行计算支持
+
+# 可视化和日志
+matplotlib==3.7.1          # 绘图和可视化 (稳定版本)
+seaborn==0.12.2            # 统计可视化 (稳定版本)
+tensorboard==2.12.0        # 训练过程可视化 (PyTorch兼容)
+tqdm==4.66.3               # 进度条显示
+
+# 强化学习工具
+gymnasium==0.29.1          # RL环境接口 (兼容OpenAI Gym)
+
+# 其他工具
+scikit-learn==1.5.0        # 机器学习工具 (用于评估指标)
+psutil==5.9.5              # 系统资源监控
+
+# PyTorch额外优化
+accelerate==0.25.0         # PyTorch训练加速
+transformers==4.36.0       # 如果需要NLP功能

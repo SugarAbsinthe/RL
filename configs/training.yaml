@@ -1,0 +1,40 @@
+training:
+  seed: 42
+  device: auto                    # auto / cpu / cuda
+  num_episodes: 300               # 论文设定
+  steps_per_episode: 16           # 论文设定
+  save_model_interval: 100
+  eval_interval: 10
+  tensorboard: true
+  log_dir: results/logs
+  model_dir: results/checkpoints
+
+optimization:
+  batch_size: 256
+  replay_capacity: 50000
+  learning_starts: 1024           # ✅ 新增 warm-up：先随机采样填充经验回放
+  updates_per_step: 1             # ✅ 每个环境步进行若干次更新
+  gamma: 0.99
+  actor_lr: 0.001
+  critic_lr: 0.0001
+  grad_clip_norm: 5.0
+
+target_network:
+  # Polyak：target = (1 - tau) * target + tau * online
+  tau: 0.005                      # ✅ 小 tau 更稳（与 model.critic.target_update.tau 一致）
+
+exploration:
+  use_epsilon: true
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_episodes: 200
+  epsilon_min: 0.05
+
+evaluation:
+  episodes: 10
+  deterministic_policy: true
+
+logging:
+  write_every_episode: true       # ✅ 每 ep 写入，避免统计滞后
+  write_losses_nan_instead_of_zero: true  # ✅ 当 ep 内无更新时，loss 记为 NaN 而非 0
+  keep_csv_headers: true

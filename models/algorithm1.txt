@@ -1,0 +1,38 @@
+Algorithm 1: DDPG for Edge Collaboration
+Input:
+  - 环境参数（边缘服务器数量、带宽、计算资源等）
+  - RL超参数（学习率、折扣因子γ、回放缓冲区大小等）
+Output: 训练后的Actor网络（策略网络）
+
+1. 初始化:
+   - Actor在线网络（参数θ）和目标网络（参数θ' ← θ）
+   - Critic在线网络（参数φ₁, φ₂, ...）和目标网络（参数φ'ᵢ ← φᵢ） // 多Critic
+   - 经验回放缓冲区 D（带优先级）
+   - Beta分布参数（用于多目标策略）
+
+2. For episode = 1 to M_max do:
+   a. 初始化环境状态 s₀
+   b. For t = 1 to T_max do:
+        i. 根据当前状态 s_t，通过Actor网络生成动作 a_t（选择协作边缘服务器）:
+             - 基于Beta分布合成多目标策略：P = B₁(a₁,b₁) * B₂(a₂,b₂) * ... * Bₖ(aₖ,bₖ)
+             - 采样动作：a_t ~ P
+        ii. 执行动作 a_t（任务卸载到目标边缘服务器）
+        iii. 观察奖励 r_t（由公式6计算：R = -(α·T_j + β·T^{var})）和新状态 s_{t+1}
+        iv. 存储经验 (s_t, a_t, r_t, s_{t+1}) 到缓冲区 D，并计算TD误差 δ_t
+        v. 若缓冲区满，移除TD误差最小的旧经验
+
+   c. End for
+
+3. 训练步骤（每 episode 结束后）:
+   a. 从缓冲区 D 按优先级采样小批量经验（基于TD误差）
+   b. For 每个Critic网络 i do:
+        i. 计算目标Q值：y = r + γ * Qᵢ'(s_{t+1}, Actor'(s_{t+1}))  // 目标网络计算
+        ii. 更新Critic在线网络：最小化损失 L(φᵢ) = (Qᵢ(s_t, a_t) - y)²
+   c. End for
+   d. 更新Actor在线网络（策略梯度）：
+        - ∇θ J ≈ Σ ∇ₐ Qᵢ(s_t, a)|_{a=Actor(s_t)} · ∇θ Actor(s_t)  // 多Critic梯度平均
+   e. 软更新目标网络：
+        - θ' ← τθ + (1-τ)θ'
+        - φᵢ' ← τφᵢ + (1-τ)φᵢ'  // τ为平滑系数（实验设为0.9）
+
+4. End for

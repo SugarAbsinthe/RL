@@ -1,0 +1,67 @@
+# 文件名为 model，但保持原有顶级键为 agent，以兼容你现有读取逻辑
+agent:
+  algorithm: DDPG     # 你的实现名称（如自研 DDPG/TD3/SAC 封装）
+  action_space:
+    type: continuous
+    range: [0.0, 1.0]                 # 卸载比例
+
+policy:
+  type: BetaPolicy                    # ✅ [0,1] 区间推荐 Beta 分布；若用 tanh 高斯，请改为 SquashedGaussian
+  hidden_sizes: [128, 128]
+  activation: relu
+  min_concentration: 0.1              # 数值稳定：Beta α/β 的下界（softplus + epsilon）
+  init_log_concentration: -0.3
+
+critic:
+  type: QNetwork
+  hidden_sizes: [256, 256]
+  activation: relu
+  use_target: true
+  target_update:
+    method: polyak
+    tau: 0.005                        # 与 training.target_network.tau 保持一致
+
+replay_buffer:
+  type: prioritized                    # prioritized / uniform
+  capacity: 50000
+  batch_size: 256
+  prioritized:
+    alpha: 0.6
+    beta_start: 0.4
+    beta_frames: 100000
+  n_step: 1
+  seed: 1234
+
+optimizer:
+  actor:
+    lr: 0.001
+    weight_decay: 0.0
+  critic:
+    lr: 0.0001
+    weight_decay: 0.0
+  grad_clip_norm: 5.0                  # 梯度裁剪，稳定训练
+
+training_hooks:
+  # ✅ 避免“静默失败”：遇到 NaN/Inf 时跳过该 batch/修复分布，但不要把损失写成 0
+  skip_batch_if_nan: true
+  repair_distribution_if_invalid: true
+  set_modules_train_mode_before_update: true
+
+exploration:
+  # 连续动作主要靠策略分布探索；若为兼容混合动作/回退策略，保留 ε-greedy
+  epsilon_greedy:
+    use: true
+    start: 1.0
+    end: 0.05
+    decay_episodes: 200
+    min: 0.05
+  # 如需 OU/参数噪声，可在此补充
+
+loss:
+  value_loss_coef: 0.5
+  entropy_coef: 0.0                    # 若为最大熵方法，改为 >0 并引入温度参数
+
+evaluation:
+  episodes: 10
+  deterministic_policy: true
+  render: false
